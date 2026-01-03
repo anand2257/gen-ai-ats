@@ -1,11 +1,5 @@
-# Python
-__pycache__/
-venv/
 .env
-
-# Flask Uploads
+venv/
+__pycache__/
 uploads/
-*.pdf
-
-# API Keys
-config.py
+*.pyc

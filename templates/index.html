@@ -3,133 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATS Intelligence Dashboard</title>
+    <title>ATS Vision | Professional AI Audit</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #020617; color: white; }
-        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .gauge { background: conic-gradient(#3b82f6 calc(var(--p) * 1%), #1e293b 0); transition: --p 1s ease-in-out; }
-        @property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
-        .loader { border-top-color: #3b82f6; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        body { background: #020617; color: #f1f5f9; font-family: ui-sans-serif, system-ui; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .shimmer { background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6); background-size: 200% auto; animation: shine 4s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
     </style>
 </head>
-<body class="p-5 md:p-12">
+<body class="p-4 md:p-10">
     <div class="max-w-5xl mx-auto">
-        <header class="text-center mb-12">
-            <h1 class="text-4xl font-extrabold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">ATS Pro Analysis</h1>
-            <p class="text-slate-500 mt-2">Upload resume and job description for deep insights</p>
+        <header class="mb-10 flex items-center gap-4">
+            <div class="p-3 bg-blue-600 rounded-2xl shadow-lg shadow-blue-500/20"><i class="fas fa-microchip text-white text-xl"></i></div>
+            <h1 class="text-2xl font-bold tracking-tight uppercase italic">ATS <span class="text-blue-500 text-3xl">VISION</span></h1>
         </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div class="lg:col-span-5 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="space-y-6">
                 <div class="glass p-6 rounded-3xl">
-                    <label class="block text-sm font-bold text-slate-400 mb-3">RESUME (PDF)</label>
-                    <input type="file" id="resume" accept=".pdf" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                    <label class="block text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-3">Resume Upload (PDF)</label>
+                    <input type="file" id="resume" accept=".pdf" class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
                 </div>
                 <div class="glass p-6 rounded-3xl">
-                    <label class="block text-sm font-bold text-slate-400 mb-3">JOB DESCRIPTION</label>
-                    <textarea id="jd" rows="8" class="w-full bg-transparent border border-slate-800 rounded-xl p-4 text-sm outline-none focus:border-blue-500 transition-all" placeholder="Paste requirements here..."></textarea>
+                    <label class="block text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-3">Job Description</label>
+                    <textarea id="jd" rows="10" class="w-full bg-slate-900/50 border border-slate-700 rounded-2xl p-4 text-sm focus:border-blue-500 outline-none transition-all" placeholder="Paste requirements here..."></textarea>
                 </div>
-                <button id="btn" class="w-full py-4 bg-blue-600 hover:bg-blue-500 rounded-2xl font-bold transition-all flex justify-center items-center">
-                    <span id="btxt">Run Analysis</span>
-                    <div id="load" class="hidden loader w-5 h-5 border-2 border-white/20 rounded-full ml-3"></div>
-                </button>
+                <button id="btn" class="w-full py-4 shimmer text-white font-bold rounded-2xl hover:scale-[1.01] transition-all">Start AI Audit</button>
             </div>
 
-            <div class="lg:col-span-7">
-                <div id="idle" class="glass h-[450px] rounded-3xl flex flex-col items-center justify-center p-10 text-center border-dashed border-2 border-slate-800 text-slate-600">
-                    <i class="fas fa-brain text-5xl mb-4"></i>
-                    <p>Analysis will appear here...</p>
+            <div id="res-box">
+                <div id="idle" class="glass h-full rounded-3xl border-dashed border-2 border-slate-800 flex flex-col items-center justify-center p-10 text-center">
+                    <i class="fas fa-radar text-4xl text-slate-700 mb-4 animate-pulse"></i>
+                    <p class="text-slate-500 text-sm">System ready for parsing...</p>
                 </div>
 
-                <div id="res" class="hidden space-y-6">
-                    <div class="glass p-8 rounded-3xl flex items-center gap-10">
-                        <div id="gauge" class="relative w-32 h-32 rounded-full flex items-center justify-center gauge" style="--p:0">
-                            <div class="absolute inset-2 bg-[#020617] rounded-full"></div>
-                            <span id="score" class="z-10 text-3xl font-extrabold">0%</span>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold">Match Score</h2>
-                            <p class="text-slate-400 text-sm">Overall relevance to requirements.</p>
-                        </div>
+                <div id="res" class="hidden space-y-4">
+                    <div class="glass p-8 rounded-3xl border-l-4 border-blue-500">
+                        <h2 class="text-5xl font-black" id="score">0%</h2>
+                        <p class="text-slate-400 text-xs uppercase tracking-widest mt-1">Optimization Score</p>
                     </div>
-                    <div id="cards" class="space-y-4"></div>
+                    <div id="details" class="grid gap-4"></div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        const btn = document.getElementById('btn');
-        const load = document.getElementById('load');
-        const btxt = document.getElementById('btxt');
+        document.getElementById('btn').onclick = async () => {
+            const resume = document.getElementById('resume').files[0];
+            const jd = document.getElementById('jd').value;
+            const btn = document.getElementById('btn');
 
-        btn.onclick = async () => {
-            const resumeFile = document.getElementById('resume').files[0];
-            const jdText = document.getElementById('jd').value;
+            if(!resume || !jd) return alert("Upload Resume & Paste JD");
 
-            if(!resumeFile || !jdText) return alert("Please fill all fields!");
-
-            btxt.innerText = "Analyzing...";
-            load.classList.remove('hidden');
+            btn.innerText = "Processing Intelligence...";
+            btn.disabled = true;
 
             const form = new FormData();
-            form.append('resume', resumeFile);
-            form.append('job_description', jdText);
+            form.append('resume', resume);
+            form.append('job_description', jd);
 
             try {
                 const r = await fetch('/analyze', { method: 'POST', body: form });
-                const d = await r.json();
-                processResult(d.ats_result);
+                const raw = await r.json();
+                const data = JSON.parse(raw);
+
+                document.getElementById('idle').classList.add('hidden');
+                document.getElementById('res').classList.remove('hidden');
+                document.getElementById('score').innerText = data.score + '%';
+
+                document.getElementById('details').innerHTML = `
+                    <div class="glass p-5 rounded-2xl border-t border-green-500/20">
+                        <h4 class="text-green-400 text-[10px] font-bold uppercase mb-2">Matching Skills</h4>
+                        <p class="text-sm text-slate-400">${data.matching_skills.join(', ')}</p>
+                    </div>
+                    <div class="glass p-5 rounded-2xl border-t border-red-500/20">
+                        <h4 class="text-red-400 text-[10px] font-bold uppercase mb-2">Critical Gaps</h4>
+                        <p class="text-sm text-slate-400">${data.missing_skills.join(', ')}</p>
+                    </div>
+                    <div class="glass p-5 rounded-2xl border-t border-purple-500/20">
+                        <h4 class="text-purple-400 text-[10px] font-bold uppercase mb-2">Strategic Advice</h4>
+                        <ul class="text-sm text-slate-400 list-disc ml-4 space-y-1">
+                            ${data.advice.map(a => `<li>${a}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
             } catch(e) {
-                alert("Error: Backend not responding.");
+                alert("Error: Check your API Key or File Type.");
             } finally {
-                btxt.innerText = "Run Analysis";
-                load.classList.add('hidden');
+                btn.innerText = "Start AI Audit";
+                btn.disabled = false;
             }
         };
-
-        function processResult(text) {
-            document.getElementById('idle').classList.add('hidden');
-            document.getElementById('res').classList.remove('hidden');
-
-            // 1. Extract Score
-            const scoreMatch = text.match(/ATS_SCORE:\s*(\d+)/i);
-            const score = scoreMatch ? scoreMatch[1] : 0;
-            document.getElementById('gauge').style.setProperty('--p', score);
-            document.getElementById('score').innerText = score + '%';
-
-            // 2. Build Cards
-            const cards = document.getElementById('cards');
-            cards.innerHTML = '';
-
-            const mappings = [
-                { key: 'MATCHING_SKILLS', title: 'Matching Competencies', color: 'text-emerald-400', icon: 'fa-check' },
-                { key: 'MISSING_SKILLS', title: 'Knowledge Gaps', color: 'text-amber-400', icon: 'fa-xmark' },
-                { key: 'ADVICE', title: 'Priority Tips', color: 'text-blue-400', icon: 'fa-lightbulb' }
-            ];
-
-            mappings.forEach(m => {
-                const regex = new RegExp(`${m.key}:([\\s\\S]*?)(?=[A-Z_]+:|$)`, 'i');
-                const match = text.match(regex);
-                if(match && match[1].trim()) {
-                    cards.innerHTML += `
-                        <div class="glass p-6 rounded-3xl border-l-4 ${m.color.replace('text', 'border')}">
-                            <div class="flex items-center mb-2">
-                                <i class="fas ${m.icon} ${m.color} mr-3"></i>
-                                <h3 class="font-bold text-white">${m.title}</h3>
-                            </div>
-                            <div class="text-sm text-slate-400 ml-7 leading-relaxed">
-                                ${match[1].trim().replace(/\n/g, '<br>').replace(/\*/g, '')}
-                            </div>
-                        </div>
-                    `;
-                }
-            });
-        }
     </script>
 </body>
 </html>
