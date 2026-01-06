@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 
 # 1. Initialization
 load_dotenv()
-app = Flask(__name__)
+app = Flask(__name__,template_folder="../templates", 
+            static_folder="../static")
 CORS(app)
 
 # 2. Path Handling (Windows/Vercel)
